@@ -1,3 +1,4 @@
+from team_history import render_team_history
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -73,3 +74,5 @@ if 'result' in st.session_state:
     with pd.ExcelWriter(buf,engine='openpyxl') as writer: s.to_excel(writer,index=False,sheet_name='Eşleşmeler'); stats.to_excel(writer,index=False,sheet_name='Gol dağılımı')
     st.download_button('Excel indir',buf.getvalue(),'matchlab_sonuclar.xlsx')
     st.caption('Tarihsel oran eşleşmeleri gelecekteki sonuçları garanti etmez. Gol dağılımları 1X2 eşleşmelerinden hesaplanır; gol marketi oran eşleşmesi değildir.')
+st.divider()
+render_team_history()
