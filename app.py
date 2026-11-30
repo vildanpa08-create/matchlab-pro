@@ -18,6 +18,7 @@ with st.sidebar:
     book=st.selectbox('Oran kaynağı',[b for b,_ in BOOKS],format_func=lambda b:dict(BOOKS)[b])
     upload=st.file_uploader('CSV (date, home, away, oh, od, oa, hg, ag; isteğe bağlı ht_h, ht_a, book)',type='csv') if source=='CSV yükle' else None
 with st.form('search'):
+        team = st.text_input('Takım adı (isteğe bağlı)')
     cols=st.columns(3)
     h=cols[0].number_input('MS 1',min_value=1.01,value=6.0)
     d=cols[1].number_input('MS X',min_value=1.01,value=5.75)
@@ -45,6 +46,11 @@ if go:
         if 'htr' not in df: df['htr']=None
         df.loc[ht_valid,'htr']=np.where(df.loc[ht_valid,'ht_h']>df.loc[ht_valid,'ht_a'],'H',np.where(df.loc[ht_valid,'ht_h']<df.loc[ht_valid,'ht_a'],'A','D'))
         s=df.copy(); dist=[]
+                if team.strip():
+            s = s[
+                s['home'].str.contains(team.strip(), case=False, regex=False, na=False) |
+                s['away'].str.contains(team.strip(), case=False, regex=False, na=False)
+            ]
         for c,v in [('oh',h),('od',d),('oa',a)]:
             s=s[s[c].between(v*(1-tol),v*(1+tol))]
         s=s.copy(); s['distance']=sum(abs(s[c]/v-1) for c,v in [('oh',h),('od',d),('oa',a)])/3
